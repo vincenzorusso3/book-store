@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import Model.InputValidator;
 import Model.UserBean;
 import Model.UserBeanDAO;
 
@@ -54,6 +55,28 @@ public class ServletRegister extends HttpServlet {
 		UserBean.setProvincia(prov);
 		UserBean.setComune(com);
 
+
+		boolean valid = InputValidator.isSafeName(fullName)
+				&& InputValidator.isSafeName(cognome)
+				&& InputValidator.isSafeEmail(email)
+				&& InputValidator.isSafeUsername(userName)
+				&& InputValidator.isSafePassword(password)
+				&& InputValidator.isSafeCard(card)
+				&& address != null && address.length() <= 200
+				&& prov != null && prov.length() <= 80
+				&& com != null && com.length() <= 80;
+		if (!valid) {
+			request.setAttribute("errMessage", "Input non valido: controlla i campi e usa solo caratteri consentiti.");
+			request.getRequestDispatcher("newregister.jsp").forward(request, response);
+			return;
+		}
+		UserBean.setNome(InputValidator.sanitizeText(fullName, 80));
+		UserBean.setCognome(InputValidator.sanitizeText(cognome, 80));
+		UserBean.setEmail(InputValidator.sanitizeText(email, 254));
+		UserBean.setAddress(InputValidator.sanitizeText(address, 200));
+		UserBean.setCard(InputValidator.sanitizeText(card, 19));
+		UserBean.setProvincia(InputValidator.sanitizeText(prov, 80));
+		UserBean.setComune(InputValidator.sanitizeText(com, 80));
 
 		UserBeanDAO userBeanDAO = new UserBeanDAO();
 

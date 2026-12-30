@@ -1,6 +1,8 @@
 
 package Controller;
 
+import Model.InputValidator;
+
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -117,8 +119,8 @@ public class ServletLogin extends HttpServlet {
 			}
 		}
 		
-		if (usr != null && psw != null)    // se recupero ha avuto successo riempio bean
-			 ub = new UserBean(usr, psw);
+		if (usr != null && psw != null && InputValidator.isSafeUsername(usr) && InputValidator.isSafePassword(psw))
+			 ub = new UserBean(usr.trim(), psw);
 		
 		return ub;
 	}
