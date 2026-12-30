@@ -43,40 +43,30 @@ public class ServletRegister extends HttpServlet {
 		String prov=request.getParameter("provinces");
 		String com=request.getParameter("comuni");
 
-		UserBean UserBean = new UserBean();
-		// Using Java Beans - An easiest way to play with group of related data
-		UserBean.setUsr(userName);
-		UserBean.setPsw(password);
-		UserBean.setAddress(address);
-		UserBean.setCard(card);
-		UserBean.setNome(fullName);
-		UserBean.setCognome(cognome);
-		UserBean.setEmail(email);
-		UserBean.setProvincia(prov);
-		UserBean.setComune(com);
-
-
-		boolean valid = InputValidator.isSafeName(fullName)
+		boolean valid = InputValidator.isSafeName(fullName) && fullName.length() <= 20
 				&& InputValidator.isSafeName(cognome)
 				&& InputValidator.isSafeEmail(email)
 				&& InputValidator.isSafeUsername(userName)
-				&& InputValidator.isSafePassword(password)
+				&& InputValidator.isSafePassword(password) && password.length() >= 6
+				&& password.equals(request.getParameter("conpassword"))
 				&& InputValidator.isSafeCard(card)
-				&& address != null && address.length() <= 200
-				&& prov != null && prov.length() <= 80
-				&& com != null && com.length() <= 80;
+				&& InputValidator.isSafeText(address, 50)
+				&& InputValidator.isSafeText(prov, 45)
+				&& (com == null || com.isEmpty() || InputValidator.isSafeText(com, 45));
 		if (!valid) {
 			request.setAttribute("errMessage", "Input non valido: controlla i campi e usa solo caratteri consentiti.");
 			request.getRequestDispatcher("newregister.jsp").forward(request, response);
 			return;
 		}
-		UserBean.setNome(InputValidator.sanitizeText(fullName, 80));
-		UserBean.setCognome(InputValidator.sanitizeText(cognome, 80));
-		UserBean.setEmail(InputValidator.sanitizeText(email, 254));
-		UserBean.setAddress(InputValidator.sanitizeText(address, 200));
-		UserBean.setCard(InputValidator.sanitizeText(card, 19));
-		UserBean.setProvincia(InputValidator.sanitizeText(prov, 80));
-		UserBean.setComune(InputValidator.sanitizeText(com, 80));
+
+		UserBean UserBean = new UserBean(userName, password);
+		UserBean.setNome(fullName.trim());
+		UserBean.setCognome(cognome.trim());
+		UserBean.setEmail(email.trim());
+		UserBean.setAddress(address.trim());
+		UserBean.setCard(InputValidator.normalizeCard(card));
+		UserBean.setProvincia(prov.trim());
+		UserBean.setComune(com == null ? null : com.trim());
 
 		UserBeanDAO userBeanDAO = new UserBeanDAO();
 

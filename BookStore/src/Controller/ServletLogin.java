@@ -48,10 +48,6 @@ public class ServletLogin extends HttpServlet {
 				if (ub==null) {    // login e/o password sbagliati -> chiamo login form  con messaggio errore
 									// il nome login.jsp non si vedrà nel browser
 					request.setAttribute("denied", true);
-					System.out.println("\n\n sono in servletlogin\n\n");
-
-					System.out.println(userB.getPsw());
-					System.out.println(userB.getUsr());
 
 					RequestDispatcher requestDispatcher = request.getRequestDispatcher("newlogin.jsp");
 					requestDispatcher.forward(request, response);
@@ -119,8 +115,8 @@ public class ServletLogin extends HttpServlet {
 			}
 		}
 		
-		if (usr != null && psw != null && InputValidator.isSafeUsername(usr) && InputValidator.isSafePassword(psw))
-			 ub = new UserBean(usr.trim(), psw);
+		if (InputValidator.isSafeUsername(usr) && InputValidator.isSafePassword(psw))
+			 ub = new UserBean(usr, psw);
 		
 		return ub;
 	}
